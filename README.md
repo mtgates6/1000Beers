@@ -73,7 +73,14 @@ if the other app is already storage-heavy.
 
 ```bash
 cp .env.example .env.local
+./scripts/install-hooks.sh   # blocks committing secrets by accident
 ```
+
+Real values go in **`.env.local`**, which is gitignored. `.env.example` is
+committed, so anything pasted there ends up in the repo — and the `service_role`
+key bypasses every access rule in the database, so a leaked one means rotating it
+in Supabase, not just deleting the file. The hook above catches this before it
+happens.
 
 Fill in:
 
