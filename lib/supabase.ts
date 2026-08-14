@@ -14,9 +14,19 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * Types and the photo URL helper live in lib/shared.ts for that reason.
  */
 
-let cached: SupabaseClient | null = null;
+/**
+ * `SupabaseClient` bakes the schema name into its type as a literal, so a
+ * schema read from an env var widens it to `string` and no longer matches the
+ * default `"public"`. The schema is a deployment choice, not something the
+ * query code varies on, so the parameter is loosened here rather than threaded
+ * through every call site.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = SupabaseClient<any, string, string>;
 
-export function db(): SupabaseClient {
+let cached: Db | null = null;
+
+export function db(): Db {
   if (cached) return cached;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -31,6 +41,11 @@ export function db(): SupabaseClient {
 
   cached = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Defaults to `public`. Set SUPABASE_SCHEMA=beers1000 when installing into
+    // a project that already hosts another app, so this app's tables cannot
+    // collide with (or worse, silently read) that app's data. Requires adding
+    // the schema to Settings -> API -> Exposed schemas. See README.
+    db: { schema: process.env.SUPABASE_SCHEMA ?? 'public' },
   });
   return cached;
 }

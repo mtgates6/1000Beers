@@ -32,6 +32,43 @@ In your Supabase project, open **SQL Editor → New query**, paste the whole of
 [`supabase/schema.sql`](supabase/schema.sql), and run it. That creates the
 tables, the numbering functions, and the photo bucket. It's safe to re-run.
 
+Then paste [`supabase/check-install.sql`](supabase/check-install.sql) and run
+that too. It's read-only and confirms everything landed — worth the ten seconds,
+especially if you're reusing a project (see below).
+
+<details>
+<summary><b>Reusing a Supabase project that already has another app in it</b></summary>
+
+The free plan allows 2 projects, so you may not have a spare one. This app is
+small enough to live inside an existing project — but with one real hazard.
+
+`schema.sql` uses `create table if not exists`. If that project already has a
+table called `members` or `beers`, the create **silently does nothing**, and
+this app would then start reading and writing your other app's data. In practice
+it usually fails loudly instead (the foreign key won't match), but "usually" is
+not good enough for someone else's production data.
+
+So: **run `check-install.sql` and believe what it tells you.**
+
+- **It passes** → nothing collided. You're done, carry on to step 2.
+- **It fails** → use
+  [`supabase/schema-shared-project.sql`](supabase/schema-shared-project.sql)
+  instead. Identical, except everything lands in a dedicated `beers1000`
+  Postgres schema that cannot touch `public`. Two extra steps come with it:
+  1. **Settings → API → Exposed schemas**: add `beers1000` next to `public`.
+     Skip this and every request fails with "schema must be one of the following".
+  2. Set `SUPABASE_SCHEMA=beers1000` in `.env.local`.
+
+Either way the photo bucket is already safe — buckets are namespaced by name and
+this app only ever touches the one called `beers`.
+
+Worth knowing about shared quotas: the free tier gives **1GB of storage and 5GB
+of egress per project**, shared with whatever else lives there. A full 1000
+beers is about 200MB of photos, so there's room — but it isn't free real estate
+if the other app is already storage-heavy.
+
+</details>
+
 ### 2. Configure the app
 
 ```bash
