@@ -7,7 +7,7 @@ import { db, type BeerWithMember, type Member } from './supabase';
  */
 
 const BEER_SELECT = `
-  id, member_id, beer_number, photo_path, caption, drank_at, created_at, deleted_at,
+  id, member_id, beer_number, photo_path, caption, drank_at, created_at, deleted_at, source,
   member:members ( id, name, emoji )
 `;
 

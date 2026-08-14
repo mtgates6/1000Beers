@@ -222,13 +222,22 @@ export function AdminConsole({
         <ul className="divide-y divide-oak/60">
           {recent.map((beer) => (
             <li key={beer.id} className="flex items-center gap-3 py-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photoUrl(beer.photo_path)}
-                alt=""
-                loading="lazy"
-                className="h-11 w-11 shrink-0 rounded-lg bg-night object-cover"
-              />
+              {beer.photo_path ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoUrl(beer.photo_path)}
+                  alt=""
+                  loading="lazy"
+                  className="h-11 w-11 shrink-0 rounded-lg bg-night object-cover"
+                />
+              ) : (
+                <span
+                  title="Logged from a phone, no photo"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-oak/60 text-lg opacity-50"
+                >
+                  🍺
+                </span>
+              )}
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">
@@ -299,10 +308,10 @@ export function AdminConsole({
               <li key={beer.id} className="flex items-center gap-3 py-2.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photoUrl(beer.photo_path)}
+                  src={beer.photo_path ? photoUrl(beer.photo_path) : undefined}
                   alt=""
                   loading="lazy"
-                  className="h-9 w-9 shrink-0 rounded-lg bg-night object-cover opacity-50"
+                  className="h-9 w-9 shrink-0 rounded-lg bg-oak/60 object-cover opacity-50"
                 />
                 <span className="min-w-0 flex-1 truncate text-sm text-ash">
                   {beer.member.name} ·{' '}

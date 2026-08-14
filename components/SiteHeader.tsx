@@ -7,6 +7,7 @@ const TABS = [
   { href: '/', label: 'Progress' },
   { href: '/wall', label: 'Wall' },
   { href: '/leaderboard', label: 'Standings' },
+  { href: '/setup', label: 'Phone' },
 ];
 
 export function SiteHeader() {

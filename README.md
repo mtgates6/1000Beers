@@ -117,6 +117,34 @@ paste the same env vars into **Settings → Environment Variables**. Add
 
 Then send the link to the group chat. Everyone types their name and starts logging.
 
+## Logging from the group chat
+
+**There is no iMessage API.** Apple provides no webhooks and no server-side
+access, so nothing can watch a group chat and log beers automatically. The only
+way to *read* iMessage is software running on a Mac signed into it. Anyone
+promising otherwise is describing a Mac bridge.
+
+What this does instead is get it down to one tap without leaving the chat.
+
+Each person opens **Phone** in the nav and follows four steps (~2 min) to build
+an iOS Shortcut with three actions. After that: post the photo in the chat as
+normal, long-press it → **Share** → **Log Beer**, and a notification comes back
+with the official number — which is the one to type in the chat.
+
+The Shortcut also runs from the Home Screen, the Action Button or a Back Tap.
+On Android, or if Shortcuts is too fiddly, the same setup page gives a personal
+link with one big button that can be added to the home screen.
+
+Notes:
+
+- **Photos are optional on this path.** By default a Shortcut-logged beer has no
+  picture and shows on the wall as a numbered tile. The setup page explains the
+  one extra action that includes the photo, per person.
+- **The links are personal** — they log beers as whoever they belong to. Don't
+  paste one in the group chat. There's a regenerate button if one leaks.
+- **Repeat sends within 15 seconds count once**, so a Shortcut retrying on bad
+  signal can't invent a beer. A genuine quick second beer still counts.
+
 ## Importing the beers you've already drunk
 
 1. Save the photos out of the group chat to your camera roll.

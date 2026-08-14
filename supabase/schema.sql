@@ -18,13 +18,36 @@ create table if not exists beers (
   id              uuid primary key default gen_random_uuid(),
   member_id       uuid not null references members(id) on delete cascade,
   beer_number     integer not null,
-  photo_path      text not null,
+  photo_path      text,
   caption         text,
   drank_at        timestamptz not null default now(),
   created_at      timestamptz not null default now(),
   deleted_at      timestamptz,
   idempotency_key uuid unique
 );
+
+-- ---------------------------------------------------------------------------
+-- Migrations for anyone who installed an earlier version
+-- ---------------------------------------------------------------------------
+-- `create table if not exists` above does nothing on an existing install, so
+-- later columns have to be added explicitly. All of these are no-ops on a
+-- fresh database and safe to re-run.
+
+-- Identifies who is logging from an iOS Shortcut, where there is no cookie and
+-- no login to lean on.
+alter table members add column if not exists shortcut_token uuid
+  not null default gen_random_uuid();
+
+create unique index if not exists members_shortcut_token_idx
+  on members (shortcut_token);
+
+-- Photos are optional: a beer logged from a phone Shortcut may deliberately
+-- carry no image. The web logger still requires one.
+alter table beers alter column photo_path drop not null;
+
+-- Where the beer came from, so "is anyone actually using the Shortcut?" stays
+-- answerable later.
+alter table beers add column if not exists source text not null default 'web';
 
 -- Live beers must have unique, gapless numbers. Deleted rows are excluded so a
 -- soft-deleted beer does not collide with the renumbering that follows it.
@@ -54,12 +77,21 @@ alter table beers   enable row level security;
 -- exists to fix. The transaction-scoped advisory lock serializes assignment;
 -- concurrent callers queue for microseconds.
 
+-- p_source defaults to 'web' so existing 5-argument callers keep working
+-- unchanged; only the Shortcut route passes it.
+--
+-- The drop is required, not tidiness: adding a defaulted parameter creates an
+-- OVERLOAD rather than replacing the function, and a 5-argument call would then
+-- match both signatures and fail with "function log_beer is not unique".
+drop function if exists log_beer(uuid, text, text, timestamptz, uuid);
+
 create or replace function log_beer(
   p_member    uuid,
   p_photo     text,
   p_caption   text,
   p_drank_at  timestamptz,
-  p_idem      uuid default null
+  p_idem      uuid default null,
+  p_source    text default 'web'
 ) returns beers as $$
 declare
   v_next int;
@@ -81,9 +113,11 @@ begin
     from beers
    where deleted_at is null;
 
-  insert into beers (member_id, beer_number, photo_path, caption, drank_at, idempotency_key)
-  values (p_member, v_next, p_photo, nullif(btrim(coalesce(p_caption, '')), ''),
-          coalesce(p_drank_at, now()), p_idem)
+  insert into beers (member_id, beer_number, photo_path, caption, drank_at,
+                     idempotency_key, source)
+  values (p_member, v_next, nullif(btrim(coalesce(p_photo, '')), ''),
+          nullif(btrim(coalesce(p_caption, '')), ''),
+          coalesce(p_drank_at, now()), p_idem, coalesce(p_source, 'web'))
   returning * into v_row;
 
   return v_row;

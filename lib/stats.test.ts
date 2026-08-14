@@ -10,6 +10,7 @@ import {
 } from './stats';
 import { badgesByMember } from './badges';
 import { slugify, displayName, isValidName } from './me';
+import { resultLine } from './shared';
 
 const TZ = 'America/New_York';
 
@@ -249,6 +250,25 @@ describe('name handling', () => {
     expect(displayName('matt')).toBe('Matt');
     expect(displayName('McDonald')).toBe('McDonald');
     expect(displayName('JT')).toBe('JT');
+  });
+});
+
+describe('shortcut result line', () => {
+  it('shows the number and what is left', () => {
+    expect(resultLine(348, 1000)).toBe('🍺 #348 · 652 to go');
+  });
+
+  it('celebrates rather than saying 0 to go on the last beer', () => {
+    expect(resultLine(1000, 1000)).toContain("that's all of them");
+    expect(resultLine(1000, 1000)).not.toContain('0 to go');
+  });
+
+  it('does not go negative past the goal', () => {
+    expect(resultLine(1001, 1000)).not.toContain('-1');
+  });
+
+  it('groups thousands so the number stays readable', () => {
+    expect(resultLine(1, 2000)).toBe('🍺 #1 · 1,999 to go');
   });
 });
 

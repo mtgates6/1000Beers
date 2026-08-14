@@ -123,6 +123,63 @@ begin
   end if;
   raise notice 'PASS  merge moves every beer and removes the duplicate';
 
+  -- --- Photo-less beers -----------------------------------------------------
+  -- Beers logged from a phone Shortcut may carry no image. They must still get
+  -- a number and still count.
+  delete from beers;
+
+  perform log_beer(v_matt, null, null, now(), null, 'shortcut');
+  perform log_beer(v_matt, 'has-photo.jpg', null, now(), null, 'web');
+
+  select count(*), max(beer_number) into v_count, v_max
+    from beers where deleted_at is null;
+
+  if v_count <> 2 or v_max <> 2 then
+    raise exception 'Photo-less: expected 2 numbered beers, got count=% max=%',
+      v_count, v_max;
+  end if;
+
+  if (select count(*) from beers where photo_path is null) <> 1 then
+    raise exception 'Photo-less: the null-photo beer did not persist';
+  end if;
+
+  if (select source from beers where photo_path is null) <> 'shortcut' then
+    raise exception 'Photo-less: source was not recorded';
+  end if;
+  raise notice 'PASS  photo-less beers still number and count';
+
+  -- --- Empty string is not a photo ------------------------------------------
+  -- The route sends '' rather than null if a form field is left blank, and an
+  -- empty string would render as a broken image on the wall.
+  delete from beers;
+  perform log_beer(v_matt, '   ', null, now(), null, 'shortcut');
+
+  if (select photo_path from beers limit 1) is not null then
+    raise exception 'Photo-less: blank photo string was stored instead of null';
+  end if;
+  raise notice 'PASS  blank photo strings normalise to null';
+
+  -- --- Numbering is unaffected by mixed photo/photo-less --------------------
+  delete from beers;
+  for i in 1..6 loop
+    perform log_beer(
+      v_matt,
+      case when i % 2 = 0 then 'p' || i || '.jpg' else null end,
+      null, now() - (6 - i) * interval '1 hour', null,
+      case when i % 2 = 0 then 'web' else 'shortcut' end
+    );
+  end loop;
+
+  select count(*), max(beer_number), count(distinct beer_number)
+    into v_count, v_max, v_distinct
+    from beers where deleted_at is null;
+
+  if v_count <> 6 or v_max <> 6 or v_distinct <> 6 then
+    raise exception 'Mixed sources: numbering broke -- count=% max=% distinct=%',
+      v_count, v_max, v_distinct;
+  end if;
+  raise notice 'PASS  mixed photo and photo-less beers stay gapless';
+
   raise notice '';
   raise notice 'All invariant checks passed.';
 end $$;

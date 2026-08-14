@@ -18,6 +18,18 @@ export function photoUrl(path: string): string {
   return `${base}/storage/v1/object/public/${PHOTO_BUCKET}/${path}`;
 }
 
+/**
+ * The line a Shortcut shows in its notification after logging.
+ *
+ * Lives here rather than in lib/shortcut.ts so it can be unit tested without
+ * dragging in the server-only database module.
+ */
+export function resultLine(number: number, goal: number): string {
+  const remaining = goal - number;
+  if (remaining <= 0) return `🍺 #${number} — that's all of them. Done. 🏁`;
+  return `🍺 #${number} · ${remaining.toLocaleString()} to go`;
+}
+
 export type Member = {
   id: string;
   name: string;
@@ -30,7 +42,10 @@ export type Beer = {
   id: string;
   member_id: string;
   beer_number: number;
-  photo_path: string;
+  /** Null for beers logged from a phone Shortcut without a picture. */
+  photo_path: string | null;
+  /** 'web' or 'shortcut'. */
+  source?: string;
   caption: string | null;
   drank_at: string;
   created_at: string;
