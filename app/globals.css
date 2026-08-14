@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-night text-foam antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(240, 160, 32, 0.14), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(240, 160, 32, 0.06), transparent);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-oak/80 bg-stout/70 backdrop-blur-sm;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3
+           font-semibold transition active:scale-95 disabled:opacity-40
+           disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    @apply btn bg-amber text-night hover:bg-pour;
+  }
+
+  .btn-ghost {
+    @apply btn border border-oak text-foam hover:border-amber/60 hover:text-pour;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-oak bg-night/60 px-4 py-3 text-foam
+           placeholder:text-ash/60 outline-none transition
+           focus:border-amber/70 focus:ring-2 focus:ring-amber/20;
+  }
+
+  .stat-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ash;
+  }
+
+  /* Tabular figures stop the big counter from jittering as digits change. */
+  .numerals {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* Respect people who would rather the page held still. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
