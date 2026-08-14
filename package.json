@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "doctor": "node --env-file-if-exists=.env.local scripts/doctor.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

@@ -92,12 +92,19 @@ Fill in:
 Set `GROUP_TZ` to your timezone if the group isn't on US Eastern; it decides
 what counts as "a day" for streaks.
 
-### 3. Run it
+### 3. Check it, then run it
 
 ```bash
 npm install
+npm run doctor   # verifies your keys, the schema, and the photo bucket
 npm run dev
 ```
+
+`npm run doctor` is worth running first — it catches the setup mistakes that
+otherwise show up much later as an empty page or a failed upload: the anon key
+pasted where the service role key goes, a key from a different project than the
+URL, the schema installed in the wrong project, a paused project, or a missing
+photo bucket.
 
 Open <http://localhost:3000>. To try the camera flow properly, open it on your
 phone at `http://<your-computer's-ip>:3000` on the same wifi.
